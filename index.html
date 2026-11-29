@@ -6,7 +6,8 @@
 <title>Anatomiya testlari</title>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#999);--line:light-dark(#ddd,#333)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mut:#666;--line:#ddd}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--ink:#eee;--mut:#999;--line:#333}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:clamp(28px,6vw,64px) 18px}

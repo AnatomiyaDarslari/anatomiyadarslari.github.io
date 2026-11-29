@@ -12,7 +12,8 @@
    PICTURE: the column of 33 vertebrae fills as questions are answered.
    COLOUR and TYPE: ink black, paper white, bone #e8dcc4, accent signal #d6336c; Hanken Grotesk.
    LAYOUT: one centred column; spine meter at left on wide screens, top on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#999);--line:light-dark(#ddd,#333);--bone:light-dark(#e8dcc4,#4a4335);--acc:#d6336c;--ok:#1f8a4c;--bad:#c92a2a;--card:light-dark(#fafafa,#1a1a1a)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mut:#666;--line:#ddd;--bone:#e8dcc4;--acc:#d6336c;--ok:#1f8a4c;--bad:#c92a2a;--card:#fafafa}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--ink:#eee;--mut:#999;--line:#333;--bone:#4a4335;--card:#1a1a1a}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}

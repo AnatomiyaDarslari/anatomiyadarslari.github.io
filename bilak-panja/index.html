@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilak va qo'l panjasi suyaklari testi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical exam sheet — black on white, one accent.
+   IDEA: an anatomy exam answer sheet with a vertebral column as progress meter.
+   PICTURE: the column of 33 vertebrae fills as questions are answered.
+   COLOUR and TYPE: ink black, paper white, bone #e8dcc4, accent signal #d6336c; Hanken Grotesk.
+   LAYOUT: one centred column; spine meter at left on wide screens, top on phones. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mut:#666;--line:#ddd;--bone:#e8dcc4;--acc:#d6336c;--ok:#1f8a4c;--bad:#c92a2a;--card:#fafafa}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--ink:#eee;--mut:#999;--line:#333;--bone:#4a4335;--card:#1a1a1a}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:300;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:70px minmax(0,1fr);gap:28px}
+.spine{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:3px;align-items:center}
+.v{height:9px;border-radius:4px;background:var(--line);transition:background .3s}
+.v.on{background:var(--bone)}.v.cur{background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 22px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-bottom:12px}
+.q{font-size:clamp(19px,2.6vw,23px);line-height:1.3;margin:0 0 18px;font-weight:600}
+.opt{display:flex;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-bottom:10px;font-weight:400;align-items:flex-start}
+.opt b{flex:none;width:24px}
+.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.dots button{min-height:34px;width:38px;padding:0;font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.dots button.a{background:var(--bone)}.dots button.c{border-color:var(--acc)}
+.big{font-size:clamp(56px,12vw,96px);font-weight:300;line-height:1;white-space:nowrap}
+.rev{margin-top:22px}.q,.rev b{white-space:pre-line}.rev div{padding:12px 0;border-top:1px solid var(--line)}
+.good{color:var(--ok)}.badc{color:var(--bad)}.small{font-size:14px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.sub-btn{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--bg)}.sub-btn.done{border-color:var(--ok)}.ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--line)}.sub-btn.done .ck{background:var(--ok);color:#fff}.cb{display:flex;gap:10px;align-items:center;font-weight:400;margin:14px 0}.cb input{width:22px;height:22px}.hide{display:none}.err{color:var(--bad);font-size:14px;min-height:20px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.spine{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center}.spine .v{height:8px;width:8px!important}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em}}
+@media(prefers-reduced-motion:reduce){.v{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<h1>Bilak va qo'l panjasi suyaklari — 60 savollik test</h1>
+<p class="sub">Ulna · Radius · Ossa manus · 15 oson · 15 qiyin · 15 taqqoslash · 15 vazifa · natijangizni darhol ko‘rasiz</p>
+<div class="grid">
+<div class="spine" id="spine" aria-hidden="true"></div>
+<div>
+<section class="card" id="start">
+<form id="f">
+<label for="nm">Familiya va ism</label>
+<input id="nm" required autocomplete="name" placeholder="Masalan: Karimov Aziz">
+<p class="small"><span id="nq">50</span> ta savol, vaqt hisoblanadi. Javoblarni oxirida tekshirasiz.</p>
+<p class="err" id="ferr"></p>
+<div class="subs">
+<p style="margin:16px 0 8px;font-weight:600">Testni boshlash uchun obuna bo'ling:</p>
+<a class="sub-btn" id="tg" href="https://t.me/IMS_LC" target="_blank" rel="noopener"><span class="ck" id="tgk">1</span>Telegram kanalga o'tish</a>
+<a class="sub-btn" id="ig" href="https://www.instagram.com/anatomiya_darslari/" target="_blank" rel="noopener"><span class="ck" id="igk">2</span>Instagramga o'tish</a>
+<label class="cb"><input type="checkbox" id="ok" disabled> Ikkala sahifaga ham obuna bo'ldim</label>
+</div>
+<button type="submit" id="go" disabled>Testni boshlash</button>
+</form>
+</section>
+<section class="card hide" id="quiz">
+<div class="bar"><span id="cnt"></span><span id="tm">00:00</span></div>
+<p class="q" id="qt"></p>
+<div id="opts"></div>
+<div class="nav">
+<button class="ghost" id="prev">← Oldingi</button>
+<button class="ghost" id="next">Keyingi →</button>
+<button id="fin">Yakunlash</button>
+</div>
+<p class="err" id="qerr"></p>
+<div class="dots" id="dots"></div>
+</section>
+<section class="card hide" id="res">
+<div class="big" id="score"></div>
+<p id="rline"></p>
+<p class="small" id="save"></p>
+<button class="ghost" id="again">Qayta boshlash</button>
+<div class="rev" id="rev"></div>
+</section>
+<section class="card hide" id="admin" style="margin-top:24px">
+<h2 style="margin:0 0 6px;font-size:24px">Natijalar jadvali</h2>
+<p class="small" id="astat">Yuklanmoqda…</p>
+<div class="scroll"><table class="stack"><thead><tr><th>F.I.Sh</th><th>Ball</th><th>Foiz</th><th>Vaqt</th><th>Sana</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p style="margin-top:12px"><button class="ghost" id="cp">Jadvalni nusxalash</button> <span class="small" id="cpm"></span></p>
+</section>
+</div>
+</div>
+</div>
+<script>
+{
+const Q=[["Tirsak suyagining lotincha nomini aniqlang.", ["Radius", "Humerus", "Ulna", "Scapula"], 2], ["Olecranon qaysi suyakda joylashgan?", ["Ulna", "Radius", "Humerus", "Clavicula"], 0], ["Ulna suyagining proksimal uchida qaysi hosila joylashgan?", ["Caput ulnae", "Processus styloideus ulnae", "Circumferentia articularis capitis ulnae", "Processus coronoideus"], 3], ["Radius suyagining boshchasi qanday nomlanadi?", ["Caput ulnae", "Caput radii", "Capitulum humeri", "Collum radii"], 1], ["Tuberositas radii qayerda joylashgan?", ["Radiusning distal uchida", "Ulna suyagining tanasida", "Radiusning proksimal qismida, bo‘yinchasidan pastda", "Radius boshchasining yuqori yuzasida"], 2], ["Ulna suyagining tanasida nechta qirra va nechta yuza mavjud?", ["3 ta qirra, 2 ta yuza", "2 ta qirra, 3 ta yuza", "4 ta qirra, 3 ta yuza", "3 ta qirra, 3 ta yuza"], 3], ["Qo‘l panjasi suyaklari nechta asosiy guruhga bo‘linadi?", ["3 ta", "2 ta", "4 ta", "5 ta"], 0], ["Kaft usti suyaklarining lotincha nomini aniqlang.", ["Ossa metacarpi", "Ossa carpi", "Ossa digitorum manus", "Ossa tarsi"], 1], ["Bir qo‘ldagi kaft usti suyaklarining umumiy soni nechta?", ["5 ta", "7 ta", "8 ta", "10 ta"], 2], ["Qayiqsimon suyak lotin tilida qanday nomlanadi?", ["Os lunatum", "Os triquetrum", "Os capitatum", "Os scaphoideum"], 3], ["No‘xatsimon suyakning lotincha nomini aniqlang.", ["Os pisiforme", "Os hamatum", "Os trapezium", "Os trapezoideum"], 0], ["Hamulus ossis hamati qaysi suyakda joylashgan?", ["Os capitatum", "Os scaphoideum", "Os hamatum", "Os lunatum"], 2], ["Kaft suyaklarining asosiy qismlarini aniqlang.", ["Caput, collum, processus", "Basis, corpus, caput", "Corpus, tuberculum, sulcus", "Basis, collum, facies"], 1], ["Qo‘lning bosh barmog‘ida qaysi falanga mavjud emas?", ["Phalanx proximalis", "Phalanx distalis", "Phalanx proximalis va distalis", "Phalanx media"], 3], ["Yarimoysimon suyak qanday nomlanadi?", ["Os lunatum", "Os scaphoideum", "Os triquetrum", "Os pisiforme"], 0], ["Ulna suyagining proksimal uchiga tegishli hosilalarni aniqlang.\n1. Olecranon\n2. Processus coronoideus\n3. Incisura trochlearis\n4. Incisura radialis\n5. Caput ulnae", ["1, 2, 3, 5", "1, 2, 3, 4", "2, 3, 4, 5", "1, 3, 4, 5"], 1], ["Incisura trochlearis qaysi anatomik hosilalar orasida joylashgan?", ["Caput ulnae va processus styloideus", "Caput radii va collum radii", "Olecranon va processus styloideus", "Olecranon va processus coronoideus"], 3], ["Radius suyagining distal uchiga tegishli hosilalarni aniqlang.\n1. Incisura ulnaris\n2. Facies articularis carpea\n3. Processus styloideus radii\n4. Tuberositas radii\n5. Fovea capituli radii", ["1, 2, 3", "1, 3, 4", "2, 4, 5", "1, 2, 5"], 0], ["Ulna suyagining tana qismidagi yuzalarni aniqlang.", ["Facies anterior, facies posterior, facies lateralis", "Facies anterior, facies medialis, facies lateralis", "Facies anterior, facies posterior, facies medialis", "Facies superior, facies inferior, facies medialis"], 2], ["Radius suyagining tana qismidagi qirralarni aniqlang.", ["Margo anterior, margo posterior, margo medialis", "Margo anterior, margo posterior, margo interosseus", "Margo superior, margo inferior, margo lateralis", "Margo posterior, margo medialis, margo lateralis"], 1], ["Kaft usti suyaklarining proksimal qatori lateral tomondan medial tomonga qanday ketma-ketlikda joylashgan?", ["Os lunatum — os scaphoideum — os pisiforme — os triquetrum", "Os pisiforme — os triquetrum — os lunatum — os scaphoideum", "Os scaphoideum — os triquetrum — os lunatum — os pisiforme", "Os scaphoideum — os lunatum — os triquetrum — os pisiforme"], 3], ["Kaft usti suyaklarining distal qatori lateral tomondan medial tomonga qanday ketma-ketlikda joylashgan?", ["Os trapezium — os trapezoideum — os capitatum — os hamatum", "Os trapezoideum — os trapezium — os hamatum — os capitatum", "Os capitatum — os hamatum — os trapezium — os trapezoideum", "Os hamatum — os capitatum — os trapezoideum — os trapezium"], 0], ["Eminentia carpi radialisni qaysi anatomik hosilalar tashkil etadi?", ["Os pisiforme va hamulus ossis hamati", "Os lunatum va os capitatum", "Tuberculum ossis scaphoidei va tuberculum ossis trapezii", "Os triquetrum va os trapezoideum"], 2], ["Eminentia carpi ulnarisni tashkil etuvchi hosilalarni aniqlang.", ["Tuberculum ossis scaphoidei va os lunatum", "Os pisiforme va hamulus ossis hamati", "Os trapezium va os capitatum", "Os triquetrum va tuberculum ossis trapezii"], 1], ["Quyidagi suyaklardan qaysilari kaft usti suyaklarining distal qatoriga tegishli emas?\n1. Os scaphoideum\n2. Os trapezium\n3. Os lunatum\n4. Os capitatum\n5. Os triquetrum", ["1, 2, 3", "2, 3, 4", "2, 4, 5", "1, 3, 5"], 3], ["Qo‘l panjasining II–V barmoqlarida jami nechta falanga mavjud?", ["12 ta", "10 ta", "14 ta", "15 ta"], 0], ["Bir qo‘l panjasidagi kaft usti, kaft va barmoq suyaklarining umumiy sonini aniqlang.", ["25 ta", "26 ta", "27 ta", "28 ta"], 2], ["Kaft usti suyaklari orasida odatda eng kech suyaklanish markazi paydo bo‘ladigan suyak qaysi?", ["Os capitatum", "Os pisiforme", "Os hamatum", "Os lunatum"], 1], ["Quyidagi anatomik hosilalardan qaysi biri noto‘g‘ri moslashtirilgan?", ["Ulna — incisura radialis", "Radius — incisura ulnaris", "Os hamatum — hamulus ossis hamati", "Os lunatum — tuberculum ossis scaphoidei"], 3], ["Quyidagi fikrlardan qaysilari anatomik jihatdan to‘g‘ri?\n1. Caput radii radiusning proksimal uchida joylashadi.\n2. Caput ulnae ulna suyagining distal uchida joylashadi.\n3. Os pisiforme kaft usti suyaklarining distal qatoriga kiradi.\n4. Bosh barmoqda phalanx media mavjud emas.\n5. Incisura trochlearis radius suyagida joylashadi.", ["1, 2, 4", "1, 3, 5", "2, 3, 4", "1, 4, 5"], 0], ["Ulna va Radius suyaklarining boshchalari joylashuvi qanday farqlanadi?", ["Ikkalasida ham proksimal uchda", "Ikkalasida ham distal uchda", "Ulna — distal uchda; radius — proksimal uchda", "Ulna — proksimal uchda; radius — distal uchda"], 2], ["Anatomik holatda ulna va radius suyaklarining joylashuvi qanday?", ["Ulna — medial; radius — lateral", "Ulna — lateral; radius — medial", "Ulna — oldinda; radius — orqada", "Ulna — orqada; radius — oldinda"], 0], ["Ulna va radius suyaklarining tana qismidagi farqlanuvchi yuzalarni aniqlang.", ["Ulna — facies lateralis; radius — facies medialis", "Ulna — facies posterior; radius — facies anterior", "Ulna — facies anterior; radius — facies posterior", "Ulna — facies medialis; radius — facies lateralis"], 3], ["Incisura radialis va incisura ulnaris joylashuvi qanday farqlanadi?", ["Ikkalasi ham radiusning proksimal uchida", "Incisura radialis — ulnaning proksimal uchida; incisura ulnaris — radiusning distal uchida", "Incisura radialis — radiusning distal uchida; incisura ulnaris — ulnaning proksimal uchida", "Ikkalasi ham ulnaning distal uchida"], 1], ["Ulna va radius suyaklarining ikkalasida ham mavjud bo‘lgan anatomik hosilalarni aniqlang.\n1. Processus styloideus\n2. Olecranon\n3. Circumferentia articularis\n4. Margo interosseus\n5. Incisura trochlearis", ["1, 2, 3", "2, 4, 5", "1, 3, 4", "1, 3, 5"], 2], ["Ulna va radius suyaklarining proksimal uchlari humerusning qaysi hosilalari bilan birikadi?", ["Ulna — trochlea humeri; radius — capitulum humeri", "Ulna — capitulum humeri; radius — trochlea humeri", "Ulna — epicondylus medialis; radius — epicondylus lateralis", "Ulna — tuberculum majus; radius — tuberculum minus"], 0], ["Tuberositas ulnae va tuberositas radii qanday farqlanadi?", ["Ikkalasi ham suyaklarning distal uchida joylashadi", "Tuberositas ulnae — radiusda; tuberositas radii — ulnada joylashadi", "Tuberositas ulnae — ulna boshchasida; tuberositas radii — radiusning distal uchida joylashadi", "Tuberositas ulnae — processus coronoideusdan pastda; tuberositas radii — collum radiidan pastda joylashadi"], 3], ["Os scaphoideum va os trapezium suyaklari qaysi qatorlarda joylashgan?", ["Ikkalasi ham proksimal qatorda", "Os scaphoideum — proksimal; os trapezium — distal qatorda", "Os scaphoideum — distal; os trapezium — proksimal qatorda", "Ikkalasi ham distal qatorda"], 1], ["Os trapezium va os trapezoideum suyaklarining o‘zaro joylashuvi qanday?", ["Os trapezium — medial; os trapezoideum — lateral", "Os trapezium — proksimal; os trapezoideum — distal", "Ikkalasi ham distal qatorda, os trapezium os trapezoideumga nisbatan lateral joylashadi", "Ikkalasi ham proksimal qatorda joylashadi"], 2], ["Os pisiforme va os hamatum suyaklarining farqlovchi anatomik belgilarini aniqlang.", ["Os pisiforme — proksimal qatordagi sesamasimon suyak; os hamatum — distal qatordagi ilmoqli suyak", "Os pisiforme — distal qatordagi ilmoqli suyak; os hamatum — proksimal qatordagi sesamasimon suyak", "Ikkalasi ham distal qatorda joylashgan ilmoqli suyaklar", "Ikkalasi ham proksimal qatorda joylashgan sesamasimon suyaklar"], 0], ["Kaft ustining radial va ulnar tepaliklarini taqqoslang.", ["Radial — os pisiforme va os hamatum; ulnar — os scaphoideum va os trapezium", "Radial — os lunatum va os capitatum; ulnar — os triquetrum va os trapezoideum", "Radial — os capitatum va os hamatum; ulnar — os scaphoideum va os lunatum", "Radial — os scaphoideum va os trapezium bo‘rtiqlari; ulnar — os pisiforme va hamulus ossis hamati"], 3], ["Metacarpus va ossa digitorum manus suyaklarining umumiy soni qanday farqlanadi?", ["Metacarpus — 8 ta; falangalar — 12 ta", "Metacarpus — 5 ta; falangalar — 14 ta", "Metacarpus — 5 ta; falangalar — 15 ta", "Metacarpus — 8 ta; falangalar — 14 ta"], 1], ["Kaft suyaklari va falangalarning umumiy anatomik qismlarini aniqlang.", ["Caput, collum, tuberculum", "Basis, sulcus, processus", "Basis, corpus, caput", "Corpus, collum, facies"], 2], ["Bosh barmoq va qolgan barmoqlarning suyak tuzilishi qanday farqlanadi?", ["Bosh barmoqda 2 ta, II–V barmoqlarning har birida 3 tadan falanga mavjud", "Bosh barmoqda 3 ta, qolganlarida 2 tadan falanga mavjud", "Barcha barmoqlarda 3 tadan falanga mavjud", "Barcha barmoqlarda 2 tadan falanga mavjud"], 0], ["Kaft usti suyaklari va ularning qatorlarini to‘g‘ri moslashtiring.\n1. Os lunatum\n2. Os capitatum\n3. Os pisiforme\n4. Os trapezoideum\n5. Os hamatum\na. Proksimal qator\nb. Distal qator", ["1-b, 2-a, 3-b, 4-a, 5-b", "1-a, 2-a, 3-b, 4-b, 5-a", "1-b, 2-b, 3-a, 4-a, 5-b", "1-a, 2-b, 3-a, 4-b, 5-b"], 3], ["Incisura trochlearis qanday vazifa bajaradi?", ["Radius boshchasi bilan bo‘g‘im hosil qiladi", "Trochlea humeri bilan birikib, tirsak bo‘g‘imini hosil qilishda qatnashadi", "Kaft usti suyaklari bilan birikadi", "Ulna boshchasi bilan birikadi"], 1], ["Incisura radialis qanday funksional ahamiyatga ega?", ["Trochlea humeri bilan birikadi", "Caput ulnae bilan birikadi", "Os scaphoideum bilan birikadi", "Caput radiining circumferentia articularisi bilan birikib, proksimal radioulnar bo‘g‘imni hosil qiladi"], 3], ["Fovea capituli radii qaysi anatomik hosila bilan birikadi?", ["Capitulum humeri", "Trochlea humeri", "Incisura ulnaris", "Olecranon"], 0], ["Incisura ulnaris qanday vazifa bajaradi?", ["Humerusning g‘altagi bilan birikadi", "Radius boshchasi bilan birikadi", "Caput ulnae bilan birikib, distal radioulnar bo‘g‘imni hosil qilishda qatnashadi", "Os capitatum bilan birikadi"], 2], ["Olecranon qaysi mushakning birikish joyi hisoblanadi?", ["M. biceps brachii", "M. triceps brachii", "M. brachioradialis", "M. supinator"], 1], ["Tuberositas ulnae qaysi mushakning birikish joyi hisoblanadi?", ["M. biceps brachii", "M. deltoideus", "M. triceps brachii", "M. brachialis"], 3], ["Tuberositas radii qaysi mushakning birikish joyi hisoblanadi?", ["M. biceps brachii", "M. brachialis", "M. triceps brachii", "M. pronator quadratus"], 0], ["Margo interosseus radii va margo interosseus ulnae qanday vazifa bajaradi?", ["Tirsak bo‘g‘imining bo‘g‘im yuzalarini hosil qiladi", "Kaft usti suyaklari bilan birikadi", "Membrana interossea antebrachii uchun birikish joyi hisoblanadi", "M. biceps brachii uchun birikish joyi hisoblanadi"], 2], ["Facies articularis carpea radii bevosita qaysi kaft usti suyaklari bilan birikadi?", ["Os pisiforme va os triquetrum", "Os scaphoideum va os lunatum", "Os capitatum va os hamatum", "Os trapezium va os trapezoideum"], 1], ["Tirsak bo‘g‘imi yozilganda olecranon qaysi chuqurchaga kiradi?", ["Fossa radialis", "Fossa coronoidea", "Fossa subscapularis", "Fossa olecrani"], 3], ["Tirsak bo‘g‘imi bukilganda processus coronoideus ulnae qaysi chuqurchaga kiradi?", ["Fossa coronoidea", "Fossa olecrani", "Fossa radialis", "Fossa supraspinata"], 0], ["Sulcus carpi qanday anatomik ahamiyatga ega?", ["Tirsak nervining suyak egatini hosil qiladi", "Radius va ulna orasidagi bo‘shliqni hosil qiladi", "Retinaculum flexorum bilan birgalikda canalis carpini hosil qiladi", "Kaft suyaklarining boshchalarini birlashtiradi"], 2], ["Eminentia carpi radialis va eminentia carpi ulnaris qanday vazifa bajaradi?", ["Barmoqlarning distal falangalari bilan birikadi", "Retinaculum flexorumning birikish joylarini hosil qiladi", "Radius boshchasining aylanishini ta’minlaydi", "Tirsak bo‘g‘imining yozilishini cheklaydi"], 1], ["Os trapezium qaysi kaft suyagi bilan egarsimon bo‘g‘im hosil qilib, bosh barmoq oppozitsiyasida muhim ahamiyatga ega?", ["Os metacarpale II", "Os metacarpale III", "Os metacarpale V", "Os metacarpale I"], 3], ["Anatomik hosilalar va ularning vazifalarini to‘g‘ri moslashtiring.\n1. Olecranon\n2. Tuberositas radii\n3. Tuberositas ulnae\n4. Sulcus carpi\n5. Margo interosseus\na. M. biceps brachiining birikishi\nb. M. brachialisning birikishi\nc. M. triceps brachiining birikishi\nd. Canalis carpi hosil bo‘lishida qatnashish\ne. Membrana interossea antebrachiining birikishi", ["1-c, 2-a, 3-b, 4-d, 5-e", "1-a, 2-b, 3-c, 4-e, 5-d", "1-b, 2-c, 3-a, 4-d, 5-e", "1-c, 2-b, 3-a, 4-e, 5-d"], 0]];
+// Google Apps Script "Web app" havolasi (…/exec). Bo'sh bo'lsa — claude.ai ichidagi saqlash ishlaydi.
+const SHEET_URL="https://script.google.com/macros/s/AKfycbwTLso4vRpuucGE_PEuTyWYFwkXQS9_WOnjlkIce700M7o5P7K2eUfsWRxmdstmBtRn/exec";
+const N=Q.length,TEST="Bilak va qo'l panjasi suyaklari";
+const L="ABCD",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let items=[],ans=[],cur=0,t0=0,tick=null,who={},db=null,uid=null,canEdit=false;
+const spine=$("spine");
+$("nq").textContent=N;
+spine.innerHTML=Array.from({length:N},(_,i)=>`<div class="v" style="width:${24+Math.round(20*Math.sin(Math.PI*i/Math.max(1,N-1)))}px"></div>`).join("");
+function paintSpine(){[...spine.children].forEach((v,i)=>{v.className="v"+(ans[i]!=null?" on":"")+(i===cur&&!$("quiz").classList.contains("hide")?" cur":"")})}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function show(){
+ const it=items[cur];
+ $("cnt").textContent=`Savol ${cur+1} / ${N} · javob berildi: ${ans.filter(a=>a!=null).length}`;
+ $("qt").textContent=it.q;
+ $("opts").innerHTML=it.o.map((o,i)=>`<button class="opt${ans[cur]===i?" sel":""}" data-i="${i}"><b>${L[i]})</b><span>${esc(o)}</span></button>`).join("");
+ $("prev").disabled=cur===0;$("next").disabled=cur===N-1;
+ $("dots").innerHTML=items.map((_,i)=>`<button class="${ans[i]!=null?"a":""}${i===cur?" c":""}" data-j="${i}" aria-label="Savol ${i+1}">${i+1}</button>`).join("");
+ paintSpine();
+}
+const clicked={tg:false,ig:false};
+function gate(){$("ok").disabled=!(clicked.tg&&clicked.ig);if($("ok").disabled)$("ok").checked=false;$("go").disabled=!$("ok").checked}
+["tg","ig"].forEach(k=>$(k).addEventListener("click",()=>{clicked[k]=true;$(k).classList.add("done");$(k+"k").textContent="✓";gate()}));
+$("ok").addEventListener("change",gate);
+$("f").addEventListener("submit",e=>{
+ e.preventDefault();
+ if($("go").disabled)return;
+ const n=$("nm").value.trim();
+ if(n.split(/\s+/).length<2){$("ferr").textContent="Familiya va ismni to'liq yozing.";return}
+ who={name:n.slice(0,80)};
+ items=shuf(Q).map(([q,o,c])=>{const idx=shuf([0,1,2,3]);return{q,o:idx.map(i=>o[i]),c:idx.indexOf(c),orig:o[c]}});
+ ans=Array(N).fill(null);cur=0;t0=Date.now();
+ $("start").classList.add("hide");$("quiz").classList.remove("hide");
+ clearInterval(tick);tick=setInterval(()=>$("tm").textContent=fmt(Math.round((Date.now()-t0)/1000)),1000);
+ show();
+});
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;ans[cur]=+b.dataset.i;$("qerr").textContent="";if(cur<N-1){cur++}show()});
+$("dots").addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(b){cur=+b.dataset.j;show()}});
+$("prev").onclick=()=>{if(cur>0){cur--;show()}};
+$("next").onclick=()=>{if(cur<N-1){cur++;show()}};
+$("fin").onclick=()=>{
+ const left=ans.filter(a=>a==null).length;
+ if(left&&$("fin").dataset.warn!=="1"){$("qerr").textContent=`${left} ta savolga javob berilmagan. Baribir yakunlash uchun yana bosing.`;$("fin").dataset.warn="1";return}
+ $("fin").dataset.warn="";finish();
+};
+async function finish(){
+ clearInterval(tick);
+ const sec=Math.round((Date.now()-t0)/1000),score=items.reduce((s,it,i)=>s+(ans[i]===it.c?1:0),0),pct=Math.round(score*100/N);
+ $("quiz").classList.add("hide");$("res").classList.remove("hide");cur=-1;paintSpine();
+ $("score").textContent=`${score}/${N}`;
+ $("rline").textContent=`${who.name} · ${pct}% · vaqt ${fmt(sec)}`;
+ $("rev").innerHTML="<h3>Xatolar tahlili</h3>"+(items.map((it,i)=>ans[i]===it.c?"":`<div><b>${i+1}. ${esc(it.q)}</b><br><span class="badc">Sizning javobingiz: ${ans[i]==null?"—":esc(it.o[ans[i]])}</span><br><span class="good">To'g'ri: ${esc(it.orig)}</span></div>`).join("")||"<p class='good'>Hamma javob to'g'ri!</p>");
+ await saveResult({name:who.name,score,total:N,pct,sec,at:new Date().toISOString()});
+}
+async function saveResult(r){
+ const m=$("save");
+ if(SHEET_URL){
+  m.textContent="Natija yuborilmoqda…";
+  try{await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({test:TEST,name:r.name,score:r.score,total:r.total,pct:r.pct,sec:r.sec})});m.textContent="✓ Natija o'qituvchiga yuborildi."}
+  catch(e){m.textContent="Natija yuborilmadi — internetni tekshiring va skrinshot qilib o'qituvchiga yuboring."}
+  return;
+ }
+ if(!db||!uid){m.textContent="Natija saqlanmadi: sahifani claude.ai'da tizimga kirib oching.";return}
+ m.textContent="Natija saqlanmoqda…";
+ try{
+  const ref=db.doc("results/"+uid),s=await ref.get();
+  const prev=s.exists&&Array.isArray(s.data().attempts)?s.data().attempts:[];
+  await ref.set({name:r.name,last:r,attempts:prev.concat([r]).slice(-20)});
+  m.textContent="✓ Natija o'qituvchiga saqlandi.";
+ }catch(e){m.textContent=e&&e.code==="invalid_argument"?"Natija saqlanmadi: sizda yozish huquqi yo'q (o'qituvchidan Contributor ruxsatini so'rang).":"Natija saqlanmadi, internetni tekshirib qayta urinib ko'ring."}
+}
+$("again").onclick=()=>{$("res").classList.add("hide");$("start").classList.remove("hide");ans=[];paintSpine()};
+let rows=[];
+function renderAdmin(){
+ $("tb").innerHTML=rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${r.score}/${r.total||N}</td><td class="n">${r.pct}%</td><td class="n">${fmt(r.sec)}</td><td class="n">${esc(new Date(r.at).toLocaleString("uz-UZ",{timeZone:"Asia/Tashkent"}))}</td></tr>`).join("");
+ $("astat").textContent=rows.length?`${rows.length} ta urinish · o'rtacha ${Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length)}%`:"Hali natija yo'q.";
+}
+$("cp").onclick=async()=>{const t="F.I.Sh\tBall\tFoiz\tVaqt\tSana\n"+rows.map(r=>[r.name,r.score,r.pct+"%",fmt(r.sec),r.at].join("\t")).join("\n");try{await navigator.clipboard.writeText(t);$("cpm").textContent="Nusxalandi — Excel'ga joylang."}catch(e){$("cpm").textContent="Nusxalab bo'lmadi."}};
+(async()=>{
+ try{
+  if(typeof claude==="undefined")return;db=await claude.use("db");const user=await claude.use("user");
+  if(user){uid=await user.id();try{canEdit=!!(await user.canEdit())}catch(e){}}
+  if(db&&canEdit){
+   $("admin").classList.remove("hide");
+   const timer=setTimeout(()=>$("astat").textContent="Ma'lumotlarga hali ulanib bo'lmadi…",10000);
+   db.collection("results").onSnapshot(s=>{
+    if(!s.metadata.fromCache)clearTimeout(timer);
+    rows=s.docs.flatMap(d=>{const a=d.data().attempts;return Array.isArray(a)?a:[]}).filter(r=>r&&typeof r.score==="number").sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    renderAdmin();
+   },()=>{clearTimeout(timer);$("astat").textContent="Natijalarni o'qib bo'lmadi."});
+  }
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>

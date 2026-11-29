@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Umurtqa pog'onasi testi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical exam sheet — black on white, one accent.
+   IDEA: an anatomy exam answer sheet with a vertebral column as progress meter.
+   PICTURE: the column of 33 vertebrae fills as questions are answered.
+   COLOUR and TYPE: ink black, paper white, bone #e8dcc4, accent signal #d6336c; Hanken Grotesk.
+   LAYOUT: one centred column; spine meter at left on wide screens, top on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#999);--line:light-dark(#ddd,#333);--bone:light-dark(#e8dcc4,#4a4335);--acc:#d6336c;--ok:#1f8a4c;--bad:#c92a2a;--card:light-dark(#fafafa,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:300;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:70px minmax(0,1fr);gap:28px}
+.spine{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:3px;align-items:center}
+.v{height:9px;border-radius:4px;background:var(--line);transition:background .3s}
+.v.on{background:var(--bone)}.v.cur{background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 22px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-bottom:12px}
+.q{font-size:clamp(19px,2.6vw,23px);line-height:1.3;margin:0 0 18px;font-weight:600}
+.opt{display:flex;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-bottom:10px;font-weight:400;align-items:flex-start}
+.opt b{flex:none;width:24px}
+.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.dots button{min-height:34px;width:38px;padding:0;font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.dots button.a{background:var(--bone)}.dots button.c{border-color:var(--acc)}
+.big{font-size:clamp(56px,12vw,96px);font-weight:300;line-height:1;white-space:nowrap}
+.rev{margin-top:22px}.q,.rev b{white-space:pre-line}.rev div{padding:12px 0;border-top:1px solid var(--line)}
+.good{color:var(--ok)}.badc{color:var(--bad)}.small{font-size:14px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.sub-btn{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--bg)}.sub-btn.done{border-color:var(--ok)}.ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--line)}.sub-btn.done .ck{background:var(--ok);color:#fff}.cb{display:flex;gap:10px;align-items:center;font-weight:400;margin:14px 0}.cb input{width:22px;height:22px}.hide{display:none}.err{color:var(--bad);font-size:14px;min-height:20px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.spine{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center}.spine .v{height:8px;width:8px!important}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em}}
+@media(prefers-reduced-motion:reduce){.v{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<h1>Umurtqa pog'onasi — 50 savollik test</h1>
+<p class="sub">Columna vertebralis · 20 oson · 15 o'rtacha · 15 qiyin · natijangizni darhol ko‘rasiz</p>
+<div class="grid">
+<div class="spine" id="spine" aria-hidden="true"></div>
+<div>
+<section class="card" id="start">
+<form id="f">
+<label for="nm">Familiya va ism</label>
+<input id="nm" required autocomplete="name" placeholder="Masalan: Karimov Aziz">
+<p class="small">50 ta savol, vaqt hisoblanadi. Javoblarni oxirida tekshirasiz.</p>
+<p class="err" id="ferr"></p>
+<div class="subs">
+<p style="margin:16px 0 8px;font-weight:600">Testni boshlash uchun obuna bo'ling:</p>
+<a class="sub-btn" id="tg" href="https://t.me/IMS_LC" target="_blank" rel="noopener"><span class="ck" id="tgk">1</span>Telegram kanalga o'tish</a>
+<a class="sub-btn" id="ig" href="https://www.instagram.com/anatomiya_darslari/" target="_blank" rel="noopener"><span class="ck" id="igk">2</span>Instagramga o'tish</a>
+<label class="cb"><input type="checkbox" id="ok" disabled> Ikkala sahifaga ham obuna bo'ldim</label>
+</div>
+<button type="submit" id="go" disabled>Testni boshlash</button>
+</form>
+</section>
+<section class="card hide" id="quiz">
+<div class="bar"><span id="cnt"></span><span id="tm">00:00</span></div>
+<p class="q" id="qt"></p>
+<div id="opts"></div>
+<div class="nav">
+<button class="ghost" id="prev">← Oldingi</button>
+<button class="ghost" id="next">Keyingi →</button>
+<button id="fin">Yakunlash</button>
+</div>
+<p class="err" id="qerr"></p>
+<div class="dots" id="dots"></div>
+</section>
+<section class="card hide" id="res">
+<div class="big" id="score"></div>
+<p id="rline"></p>
+<p class="small" id="save"></p>
+<button class="ghost" id="again">Qayta boshlash</button>
+<div class="rev" id="rev"></div>
+</section>
+<section class="card hide" id="admin" style="margin-top:24px">
+<h2 style="margin:0 0 6px;font-size:24px">Natijalar jadvali</h2>
+<p class="small" id="astat">Yuklanmoqda…</p>
+<div class="scroll"><table class="stack"><thead><tr><th>F.I.Sh</th><th>Ball</th><th>Foiz</th><th>Vaqt</th><th>Sana</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p style="margin-top:12px"><button class="ghost" id="cp">Jadvalni nusxalash</button> <span class="small" id="cpm"></span></p>
+</section>
+</div>
+</div>
+</div>
+<script>
+{
+const Q=[["Umurtqa pog‘onasi lotin tilida qanday nomlanadi?", ["Canalis vertebralis", "Columna vertebralis", "Corpus vertebrae", "Arcus vertebrae"], 1], ["Bo‘yin umurtqalari nechta?", ["5 ta", "12 ta", "7 ta", "4 ta"], 2], ["Ko‘krak umurtqalarining soni nechta?", ["12 ta", "7 ta", "5 ta", "10 ta"], 0], ["Bel umurtqalarining lotincha nomini aniqlang.", ["Vertebrae cervicales", "Vertebrae sacrales", "Vertebrae thoracicae", "Vertebrae lumbales"], 3], ["Dumg‘aza suyagi nechta umurtqaning qo‘shilishidan hosil bo‘ladi?", ["4 ta", "5 ta", "7 ta", "6 ta"], 1], ["Umurtqa tanasi qanday nomlanadi?", ["Corpus vertebrae", "Arcus vertebrae", "Lamina arcus vertebrae", "Pediculus arcus vertebrae"], 0], ["Umurtqa tanasi va yoyi orasida qanday hosila joylashgan?", ["Foramen transversarium", "Foramen intervertebrale", "Foramen vertebrale", "Fovea dentis"], 2], ["Umurtqa teshiklarining ketma-ket joylashishidan nima hosil bo‘ladi?", ["Canalis sacralis", "Foramen intervertebrale", "Hiatus sacralis", "Canalis vertebralis"], 3], ["Qirrali o‘simtaning lotincha nomini aniqlang.", ["Processus transversus", "Processus spinosus", "Processus accessorius", "Processus mamillaris"], 1], ["Birinchi bo‘yin umurtqasi qanday nomlanadi?", ["Atlas", "Axis", "Vertebra prominens", "Sacrum"], 0], ["Dens qaysi umurtqaga xos?", ["C1", "C7", "C2", "C6"], 2], ["Vertebra prominens qaysi umurtqa hisoblanadi?", ["C2", "C5", "C6", "C7"], 3], ["Tuberculum caroticum qaysi umurtqada yaxshi rivojlangan?", ["C6", "C1", "C7", "C2"], 0], ["Foramen transversarium qaysi umurtqalarga xos?", ["Bel umurtqalariga", "Ko‘krak umurtqalariga", "Bo‘yin umurtqalariga", "Dumg‘aza umurtqalariga"], 2], ["Fovea costalis qaysi umurtqalarga xos?", ["Bo‘yin umurtqalariga", "Ko‘krak umurtqalariga", "Bel umurtqalariga", "Dum umurtqalariga"], 1], ["Processus mamillaris qaysi umurtqalarga xos?", ["Ko‘krak umurtqalariga", "Bo‘yin umurtqalariga", "Dum umurtqalariga", "Bel umurtqalariga"], 3], ["Dumg‘aza suyagining oldingi yuzasi qanday nomlanadi?", ["Facies pelvina", "Facies auricularis", "Facies articularis superior", "Facies intervertebralis"], 0], ["Dum suyagining lotincha nomini aniqlang.", ["Os sacrum", "Os coxae", "Os coccygis", "Os ilium"], 2], ["Lordoz qaysi sohalarda fiziologik holatda uchraydi?", ["Ko‘krak va dumg‘aza", "Bo‘yin va bel", "Bo‘yin va ko‘krak", "Bel va dumg‘aza"], 1], ["Kifoz qaysi sohalarda fiziologik holatda uchraydi?", ["Bo‘yin va bel", "Bo‘yin va dumg‘aza", "Ko‘krak va bel", "Ko‘krak va dumg‘aza"], 3], ["Atlas boshqa bo‘yin umurtqalaridan qaysi belgisi bilan farqlanadi?", ["Umurtqa teshigining bo‘lmasligi", "Tanasi va qirrali o‘simtasining bo‘lmasligi", "Ko‘ndalang o‘simtasining bo‘lmasligi", "Bo‘g‘im yuzalarining bo‘lmasligi"], 1], ["Atlas va Axis o‘rtasidagi asosiy anatomik farqni aniqlang.", ["Atlasda dens, Axisda fovea dentis mavjud", "Atlasda corpus vertebrae, Axisda arcus anterior mavjud", "Atlasda fovea dentis, Axisda dens mavjud", "Atlasda processus mamillaris, Axisda processus accessorius mavjud"], 2], ["Atlasning oldingi va orqa ravoqlariga xos hosilalar to‘g‘ri ko‘rsatilgan javobni aniqlang.", ["Arcus anterior — fovea dentis; arcus posterior — sulcus arteriae vertebralis", "Arcus anterior — dens; arcus posterior — fovea dentis", "Arcus anterior — tuberculum posterius; arcus posterior — tuberculum anterius", "Arcus anterior — sulcus arteriae vertebralis; arcus posterior — fovea dentis"], 0], ["C6 va C7 umurtqalarining o‘ziga xos belgilarini aniqlang.", ["C6 — dens; C7 — tuberculum caroticum", "C6 — fovea dentis; C7 — processus mamillaris", "C6 — vertebra prominens; C7 — tuberculum caroticum", "C6 — tuberculum caroticum; C7 — vertebra prominens"], 3], ["Bo‘yin va ko‘krak umurtqalarining ko‘ndalang o‘simtalaridagi asosiy farq nimada?", ["Bo‘yinda fovea costalis, ko‘krakda foramen transversarium mavjud", "Bo‘yinda foramen transversarium, tipik ko‘krak umurtqalarida fovea costalis transversalis mavjud", "Bo‘yinda processus mamillaris, ko‘krakda processus accessorius mavjud", "Bo‘yinda fovea dentis, ko‘krakda tuberculum caroticum mavjud"], 1], ["Ko‘krak va bel umurtqalarini farqlashda qaysi hosilalar muhim?", ["Ko‘krakda fovea costalis, belda processus mamillaris", "Ko‘krakda processus accessorius, belda fovea costalis", "Ko‘krakda foramen transversarium, belda fovea dentis", "Ko‘krakda processus mamillaris, belda dens"], 0], ["Foramen vertebrale va foramen intervertebrale qanday hosil bo‘lishi bilan farqlanadi?", ["Ikkalasi ham faqat umurtqa o‘ymalaridan hosil bo‘ladi", "Ikkalasi ham faqat umurtqa tanasidan hosil bo‘ladi", "Foramen vertebrale tana va yoy orasida, foramen intervertebrale qo‘shni umurtqalar o‘ymalari orasida hosil bo‘ladi", "Foramen vertebrale ko‘ndalang o‘simtada, foramen intervertebrale qirrali o‘simtada hosil bo‘ladi"], 2], ["Th1 va Th6 umurtqalari qovurg‘a chuqurchalari bo‘yicha qanday farqlanadi?", ["Th1 da qovurg‘a chuqurchalari bo‘lmaydi", "Th6 da faqat bitta to‘liq qovurg‘a chuqurchasi mavjud", "Th1 da faqat pastki to‘liq chuqurcha mavjud", "Th1 da yuqorigi to‘liq va pastki yarim chuqurcha, Th6 da ikkita yarim chuqurcha mavjud"], 3], ["Th11 va Th12 umurtqalarining tipik ko‘krak umurtqalaridan farqi nimada?", ["Tanasida foramen transversarium mavjud", "Har bir tomonida bittadan to‘liq qovurg‘a chuqurchasi mavjud, ko‘ndalang o‘simtalarida qovurg‘a chuqurchasi bo‘lmaydi", "Tanasida ikkita yarim chuqurcha mavjud", "Umurtqa yoyi bo‘lmaydi"], 1], ["Processus accessorius va processus mamillaris joylashuvi to‘g‘ri ko‘rsatilgan javobni aniqlang.", ["Processus accessorius — ko‘ndalang o‘simta asosining orqa tomonida; processus mamillaris — yuqorigi bo‘g‘im o‘simtasining orqa tomonida", "Processus accessorius — umurtqa tanasida; processus mamillaris — qirrali o‘simtada", "Processus accessorius — yuqorigi bo‘g‘im o‘simtasida; processus mamillaris — ko‘ndalang o‘simta asosida", "Ikkalasi ham pastki bo‘g‘im o‘simtasida"], 0], ["Dumg‘aza suyagining oldingi va orqa yuzalariga xos hosilalarni aniqlang.", ["Oldingi — crista sacralis mediana; orqa — lineae transversae", "Oldingi — crista sacralis lateralis; orqa — facies pelvina", "Oldingi — lineae transversae; orqa — crista sacralis mediana", "Oldingi — crista sacralis intermedia; orqa — lineae transversae"], 2], ["Crista sacralis mediana va crista sacralis lateralis qanday hosil bo‘ladi?", ["Ikkalasi ham bo‘g‘im o‘simtalaridan", "Mediana — ko‘ndalang, lateralis — qirrali o‘simtalardan", "Mediana — umurtqa tanalaridan, lateralis — umurtqa yoylaridan", "Mediana — qirrali, lateralis — ko‘ndalang o‘simtalardan"], 3], ["Facies auricularis va tuberositas sacralis qayerda joylashgan?", ["Dumg‘azaning yon qismida — pars lateralis", "Dumg‘azaning oldingi yuzasida", "Dumg‘azaning pastki uchida", "Dumg‘aza kanali ichida"], 0], ["Dumg‘aza va dum suyaklarining o‘zaro birikish sohasidagi hosilalarni aniqlang.", ["Dens va fovea dentis", "Cornua sacralia va cornua coccygea", "Processus mamillaris va processus accessorius", "Fovea costalis superior va fovea costalis inferior"], 1], ["Bo‘yin lordozi va bel lordozining rivojlanishi qanday farqlanadi?", ["Ikkalasi ham bola tug‘ilishidan oldin to‘liq shakllanadi", "Bo‘yin lordozi yurish, bel lordozi boshni tutish davrida rivojlanadi", "Bo‘yin lordozi boshni tik tutish, bel lordozi tik turish va yurish davrida rivojlanadi", "Ikkalasi ham faqat o‘smirlik davrida shakllanadi"], 2], ["Quyidagi anatomik hosilalar qaysi umurtqaga tegishli?\n• Arcus anterior\n• Massae laterales\n• Fovea dentis\n• Sulcus arteriae vertebralis", ["Axis", "Vertebra cervicalis VI", "Vertebra cervicalis VII", "Atlas"], 3], ["C1, C2, C6 va C7 umurtqalariga xos belgilar to‘g‘ri ketma-ketlikda berilgan javobni aniqlang.", ["Fovea dentis — dens — tuberculum caroticum — vertebra prominens", "Dens — fovea dentis — vertebra prominens — tuberculum caroticum", "Fovea dentis — tuberculum caroticum — dens — vertebra prominens", "Tuberculum caroticum — dens — fovea dentis — vertebra prominens"], 0], ["Tipik C4, Th6 va L3 umurtqalarining umurtqa teshigi shakllari mos ravishda qanday?", ["Yumaloq — uchburchak — yumaloq", "Uchburchak — yumaloqqa yaqin — uchburchak", "Uchburchak — uchburchak — yumaloq", "Yumaloq — yumaloq — uchburchak"], 1], ["Noma’lum umurtqada quyidagi belgilar aniqlandi:\n• Corpus vertebrae yirik.\n• Processus costarius mavjud.\n• Processus mamillaris mavjud.\n• Foramen transversarium mavjud emas.\nBu qaysi turdagi umurtqa?", ["Vertebra cervicalis", "Vertebra thoracica", "Vertebra lumbalis", "Vertebra coccygea"], 2], ["C4, Th6 va L3 umurtqalarining barchasida uchraydigan anatomik hosilalarni aniqlang.", ["Foramen transversarium, corpus vertebrae, arcus vertebrae", "Fovea costalis, processus spinosus, foramen vertebrale", "Processus mamillaris, processus accessorius, corpus vertebrae", "Corpus vertebrae, arcus vertebrae, processus spinosus, foramen vertebrale"], 3], ["Quyidagi anatomik hosilalardan qaysilari tipik bel umurtqasida uchraydi, lekin tipik bo‘yin va ko‘krak umurtqalariga xos emas?\n1. Processus accessorius\n2. Processus mamillaris\n3. Processus spinosus\n4. Foramen vertebrale", ["1 va 2", "2 va 3", "1 va 4", "3 va 4"], 0], ["Th1, Th6 va Th12 umurtqalarining qovurg‘a chuqurchalari mos ravishda qanday tuzilgan?", ["Ikkita yarim — bitta to‘liq — ikkita yarim", "Yuqorigi to‘liq va pastki yarim — ikkita yarim — bitta to‘liq", "Bitta to‘liq — ikkita to‘liq — ikkita yarim", "Ikkita yarim — yuqorigi to‘liq va pastki yarim — bitta yarim"], 1], ["Dumg‘aza suyagi hosilalari va ularning kelib chiqishi to‘g‘ri moslashtirilgan javobni aniqlang.\n1. Crista sacralis mediana\n2. Crista sacralis intermedia\n3. Crista sacralis lateralis\n4. Lineae transversae\na. Umurtqa tanalari\nb. Ko‘ndalang o‘simtalar\nc. Qirrali o‘simtalar\nd. Bo‘g‘im o‘simtalari", ["1-b, 2-c, 3-d, 4-a", "1-d, 2-b, 3-c, 4-a", "1-c, 2-d, 3-b, 4-a", "1-a, 2-d, 3-b, 4-c"], 2], ["Quyidagi bo‘g‘im hosilalari va ular bilan birikuvchi tuzilmalar to‘g‘ri moslashtirilgan javobni aniqlang.\n1. Atlas — facies articularis superior\n2. Atlas — fovea dentis\n3. Th6 — fovea costalis transversalis\n4. Os sacrum — facies auricularis\na. Dens axis\nb. Condylus occipitalis\nc. Os ilium\nd. Tuberculum costae", ["1-a, 2-b, 3-c, 4-d", "1-b, 2-d, 3-a, 4-c", "1-c, 2-a, 3-d, 4-b", "1-b, 2-a, 3-d, 4-c"], 3], ["Quyidagi fikrlardan qaysilari to‘g‘ri?\n1. Atlasda corpus vertebrae bo‘lmaydi.\n2. Axisda dens mavjud.\n3. Th12 da fovea costalis transversalis mavjud.\n4. L3 da processus mamillaris mavjud.", ["1, 2 va 4", "1, 2 va 3", "2, 3 va 4", "1, 3 va 4"], 0], ["Quyidagi anatomik hosilalardan qaysi biri noto‘g‘ri moslashtirilgan?", ["C1 — sulcus arteriae vertebralis", "C2 — apex dentis", "Th12 — fovea costalis transversalis", "L4 — processus accessorius"], 2], ["Canalis vertebralis, canalis sacralis va hiatus sacralis o‘rtasidagi anatomik bog‘liqlikni aniqlang.", ["Canalis sacralis umurtqa kanalidan mustaqil bo‘shliq hisoblanadi", "Canalis sacralis — canalis vertebralisning davomi, hiatus sacralis esa dumg‘aza kanalining pastki ochilishidir", "Hiatus sacralis dumg‘aza kanalining yuqorigi kirish qismidir", "Canalis vertebralis faqat bel umurtqalari teshiklaridan hosil bo‘ladi"], 1], ["Umurtqa pog‘onasining birlamchi va ikkilamchi fiziologik egriliklari to‘g‘ri ko‘rsatilgan javobni aniqlang.", ["Birlamchi — bo‘yin va bel lordozlari; ikkilamchi — ko‘krak va dumg‘aza kifozlari", "Birlamchi — bo‘yin lordozi va ko‘krak kifozi; ikkilamchi — bel lordozi va dumg‘aza kifozi", "Birlamchi — bel lordozi va dumg‘aza kifozi; ikkilamchi — bo‘yin lordozi va ko‘krak kifozi", "Birlamchi — ko‘krak va dumg‘aza kifozlari; ikkilamchi — bo‘yin va bel lordozlari"], 3], ["Quyidagi anatomik belgilar asosida umurtqalarni aniqlang.\nI. Tanasi yo‘q, oldingi va orqa ravoqlari mavjud.\nII. Tishsimon o‘simtasi mavjud.\nIII. Qovurg‘a chuqurchalari mavjud.\nIV. So‘rg‘ichsimon va qo‘shimcha o‘simtalari mavjud.", ["C1 — C2 — Th6 — L3", "C2 — C1 — L3 — Th6", "C1 — C7 — L3 — Th6", "C7 — C2 — Th6 — C1"], 0], ["Quyidagi fikrlardan qaysilari anatomik jihatdan to‘g‘ri?\n1. Atlasning fovea dentis hosilasi oldingi ravoqning ichki yuzasida joylashadi.\n2. Axisning dens hosilasida oldingi va orqa bo‘g‘im yuzalari mavjud.\n3. Crista sacralis intermedia ko‘ndalang o‘simtalarning qo‘shilishidan hosil bo‘ladi.\n4. Processus mamillaris bel umurtqalarining yuqorigi bo‘g‘im o‘simtasida joylashadi.\n5. Th11 va Th12 ko‘ndalang o‘simtalarida qovurg‘a chuqurchalari mavjud emas.", ["1, 2, 3 va 4", "2, 3, 4 va 5", "1, 2, 4 va 5", "1, 3, 4 va 5"], 2]];
+// Google Apps Script "Web app" havolasi (…/exec). Bo'sh bo'lsa — claude.ai ichidagi saqlash ishlaydi.
+const SHEET_URL="https://script.google.com/macros/s/AKfycbwTLso4vRpuucGE_PEuTyWYFwkXQS9_WOnjlkIce700M7o5P7K2eUfsWRxmdstmBtRn/exec";
+const L="ABCD",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let items=[],ans=[],cur=0,t0=0,tick=null,who={},db=null,uid=null,canEdit=false;
+const spine=$("spine");
+spine.innerHTML=Array.from({length:50},(_,i)=>`<div class="v" style="width:${i<7?24:i<19?32:i<24?44:30}px"></div>`).join("");
+function paintSpine(){[...spine.children].forEach((v,i)=>{v.className="v"+(ans[i]!=null?" on":"")+(i===cur&&!$("quiz").classList.contains("hide")?" cur":"")})}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function show(){
+ const it=items[cur];
+ $("cnt").textContent=`Savol ${cur+1} / 50 · javob berildi: ${ans.filter(a=>a!=null).length}`;
+ $("qt").textContent=it.q;
+ $("opts").innerHTML=it.o.map((o,i)=>`<button class="opt${ans[cur]===i?" sel":""}" data-i="${i}"><b>${L[i]})</b><span>${esc(o)}</span></button>`).join("");
+ $("prev").disabled=cur===0;$("next").disabled=cur===49;
+ $("dots").innerHTML=items.map((_,i)=>`<button class="${ans[i]!=null?"a":""}${i===cur?" c":""}" data-j="${i}" aria-label="Savol ${i+1}">${i+1}</button>`).join("");
+ paintSpine();
+}
+const clicked={tg:false,ig:false};
+function gate(){$("ok").disabled=!(clicked.tg&&clicked.ig);if($("ok").disabled)$("ok").checked=false;$("go").disabled=!$("ok").checked}
+["tg","ig"].forEach(k=>$(k).addEventListener("click",()=>{clicked[k]=true;$(k).classList.add("done");$(k+"k").textContent="✓";gate()}));
+$("ok").addEventListener("change",gate);
+$("f").addEventListener("submit",e=>{
+ e.preventDefault();
+ if($("go").disabled)return;
+ const n=$("nm").value.trim();
+ if(n.split(/\s+/).length<2){$("ferr").textContent="Familiya va ismni to'liq yozing.";return}
+ who={name:n.slice(0,80)};
+ items=shuf(Q).map(([q,o,c])=>{const idx=shuf([0,1,2,3]);return{q,o:idx.map(i=>o[i]),c:idx.indexOf(c),orig:o[c]}});
+ ans=Array(50).fill(null);cur=0;t0=Date.now();
+ $("start").classList.add("hide");$("quiz").classList.remove("hide");
+ clearInterval(tick);tick=setInterval(()=>$("tm").textContent=fmt(Math.round((Date.now()-t0)/1000)),1000);
+ show();
+});
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;ans[cur]=+b.dataset.i;$("qerr").textContent="";if(cur<49){cur++}show()});
+$("dots").addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(b){cur=+b.dataset.j;show()}});
+$("prev").onclick=()=>{if(cur>0){cur--;show()}};
+$("next").onclick=()=>{if(cur<49){cur++;show()}};
+$("fin").onclick=()=>{
+ const left=ans.filter(a=>a==null).length;
+ if(left&&$("fin").dataset.warn!=="1"){$("qerr").textContent=`${left} ta savolga javob berilmagan. Baribir yakunlash uchun yana bosing.`;$("fin").dataset.warn="1";return}
+ $("fin").dataset.warn="";finish();
+};
+async function finish(){
+ clearInterval(tick);
+ const sec=Math.round((Date.now()-t0)/1000),score=items.reduce((s,it,i)=>s+(ans[i]===it.c?1:0),0),pct=Math.round(score*2);
+ $("quiz").classList.add("hide");$("res").classList.remove("hide");cur=-1;paintSpine();
+ $("score").textContent=`${score}/50`;
+ $("rline").textContent=`${who.name} · ${pct}% · vaqt ${fmt(sec)}`;
+ $("rev").innerHTML="<h3>Xatolar tahlili</h3>"+(items.map((it,i)=>ans[i]===it.c?"":`<div><b>${i+1}. ${esc(it.q)}</b><br><span class="badc">Sizning javobingiz: ${ans[i]==null?"—":esc(it.o[ans[i]])}</span><br><span class="good">To'g'ri: ${esc(it.orig)}</span></div>`).join("")||"<p class='good'>Hamma javob to'g'ri!</p>");
+ await saveResult({name:who.name,score,total:50,pct,sec,at:new Date().toISOString()});
+}
+async function saveResult(r){
+ const m=$("save");
+ if(SHEET_URL){
+  m.textContent="Natija yuborilmoqda…";
+  try{await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({test:"Umurtqa pog'onasi",name:r.name,score:r.score,total:r.total,pct:r.pct,sec:r.sec})});m.textContent="✓ Natija o'qituvchiga yuborildi."}
+  catch(e){m.textContent="Natija yuborilmadi — internetni tekshiring va skrinshot qilib o'qituvchiga yuboring."}
+  return;
+ }
+ if(!db||!uid){m.textContent="Natija saqlanmadi: sahifani claude.ai'da tizimga kirib oching.";return}
+ m.textContent="Natija saqlanmoqda…";
+ try{
+  const ref=db.doc("results/"+uid),s=await ref.get();
+  const prev=s.exists&&Array.isArray(s.data().attempts)?s.data().attempts:[];
+  await ref.set({name:r.name,last:r,attempts:prev.concat([r]).slice(-20)});
+  m.textContent="✓ Natija o'qituvchiga saqlandi.";
+ }catch(e){m.textContent=e&&e.code==="invalid_argument"?"Natija saqlanmadi: sizda yozish huquqi yo'q (o'qituvchidan Contributor ruxsatini so'rang).":"Natija saqlanmadi, internetni tekshirib qayta urinib ko'ring."}
+}
+$("again").onclick=()=>{$("res").classList.add("hide");$("start").classList.remove("hide");ans=[];paintSpine()};
+let rows=[];
+function renderAdmin(){
+ $("tb").innerHTML=rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${r.score}/50</td><td class="n">${r.pct}%</td><td class="n">${fmt(r.sec)}</td><td class="n">${esc(new Date(r.at).toLocaleString("uz-UZ",{timeZone:"Asia/Tashkent"}))}</td></tr>`).join("");
+ $("astat").textContent=rows.length?`${rows.length} ta urinish · o'rtacha ${Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length)}%`:"Hali natija yo'q.";
+}
+$("cp").onclick=async()=>{const t="F.I.Sh\tBall\tFoiz\tVaqt\tSana\n"+rows.map(r=>[r.name,r.score,r.pct+"%",fmt(r.sec),r.at].join("\t")).join("\n");try{await navigator.clipboard.writeText(t);$("cpm").textContent="Nusxalandi — Excel'ga joylang."}catch(e){$("cpm").textContent="Nusxalab bo'lmadi."}};
+(async()=>{
+ try{
+  if(typeof claude==="undefined")return;db=await claude.use("db");const user=await claude.use("user");
+  if(user){uid=await user.id();try{canEdit=!!(await user.canEdit())}catch(e){}}
+  if(db&&canEdit){
+   $("admin").classList.remove("hide");
+   const timer=setTimeout(()=>$("astat").textContent="Ma'lumotlarga hali ulanib bo'lmadi…",10000);
+   db.collection("results").onSnapshot(s=>{
+    if(!s.metadata.fromCache)clearTimeout(timer);
+    rows=s.docs.flatMap(d=>{const a=d.data().attempts;return Array.isArray(a)?a:[]}).filter(r=>r&&typeof r.score==="number").sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    renderAdmin();
+   },()=>{clearTimeout(timer);$("astat").textContent="Natijalarni o'qib bo'lmadi."});
+  }
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>

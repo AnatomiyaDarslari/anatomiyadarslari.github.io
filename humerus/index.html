@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yelka suyagi (Humerus) testi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical exam sheet — black on white, one accent.
+   IDEA: an anatomy exam answer sheet with a vertebral column as progress meter.
+   PICTURE: the column of 33 vertebrae fills as questions are answered.
+   COLOUR and TYPE: ink black, paper white, bone #e8dcc4, accent signal #d6336c; Hanken Grotesk.
+   LAYOUT: one centred column; spine meter at left on wide screens, top on phones. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mut:#666;--line:#ddd;--bone:#e8dcc4;--acc:#d6336c;--ok:#1f8a4c;--bad:#c92a2a;--card:#fafafa}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--ink:#eee;--mut:#999;--line:#333;--bone:#4a4335;--card:#1a1a1a}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:300;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:70px minmax(0,1fr);gap:28px}
+.spine{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:3px;align-items:center}
+.v{height:9px;border-radius:4px;background:var(--line);transition:background .3s}
+.v.on{background:var(--bone)}.v.cur{background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 22px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-bottom:12px}
+.q{font-size:clamp(19px,2.6vw,23px);line-height:1.3;margin:0 0 18px;font-weight:600}
+.opt{display:flex;gap:12px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-bottom:10px;font-weight:400;align-items:flex-start}
+.opt b{flex:none;width:24px}
+.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.dots button{min-height:34px;width:38px;padding:0;font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.dots button.a{background:var(--bone)}.dots button.c{border-color:var(--acc)}
+.big{font-size:clamp(56px,12vw,96px);font-weight:300;line-height:1;white-space:nowrap}
+.rev{margin-top:22px}.q,.rev b{white-space:pre-line}.rev div{padding:12px 0;border-top:1px solid var(--line)}
+.good{color:var(--ok)}.badc{color:var(--bad)}.small{font-size:14px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.sub-btn{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;background:var(--bg)}.sub-btn.done{border-color:var(--ok)}.ck{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--line)}.sub-btn.done .ck{background:var(--ok);color:#fff}.cb{display:flex;gap:10px;align-items:center;font-weight:400;margin:14px 0}.cb input{width:22px;height:22px}.hide{display:none}.err{color:var(--bad);font-size:14px;min-height:20px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.spine{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center}.spine .v{height:8px;width:8px!important}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em}}
+@media(prefers-reduced-motion:reduce){.v{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<h1>Yelka suyagi — Humerus · 40 savollik test</h1>
+<p class="sub">10 oson · 10 qiyin · 10 taqqoslash · 10 vazifa · natijangizni darhol ko‘rasiz</p>
+<div class="grid">
+<div class="spine" id="spine" aria-hidden="true"></div>
+<div>
+<section class="card" id="start">
+<form id="f">
+<label for="nm">Familiya va ism</label>
+<input id="nm" required autocomplete="name" placeholder="Masalan: Karimov Aziz">
+<p class="small"><span id="nq">50</span> ta savol, vaqt hisoblanadi. Javoblarni oxirida tekshirasiz.</p>
+<p class="err" id="ferr"></p>
+<div class="subs">
+<p style="margin:16px 0 8px;font-weight:600">Testni boshlash uchun obuna bo'ling:</p>
+<a class="sub-btn" id="tg" href="https://t.me/IMS_LC" target="_blank" rel="noopener"><span class="ck" id="tgk">1</span>Telegram kanalga o'tish</a>
+<a class="sub-btn" id="ig" href="https://www.instagram.com/anatomiya_darslari/" target="_blank" rel="noopener"><span class="ck" id="igk">2</span>Instagramga o'tish</a>
+<label class="cb"><input type="checkbox" id="ok" disabled> Ikkala sahifaga ham obuna bo'ldim</label>
+</div>
+<button type="submit" id="go" disabled>Testni boshlash</button>
+</form>
+</section>
+<section class="card hide" id="quiz">
+<div class="bar"><span id="cnt"></span><span id="tm">00:00</span></div>
+<p class="q" id="qt"></p>
+<div id="opts"></div>
+<div class="nav">
+<button class="ghost" id="prev">← Oldingi</button>
+<button class="ghost" id="next">Keyingi →</button>
+<button id="fin">Yakunlash</button>
+</div>
+<p class="err" id="qerr"></p>
+<div class="dots" id="dots"></div>
+</section>
+<section class="card hide" id="res">
+<div class="big" id="score"></div>
+<p id="rline"></p>
+<p class="small" id="save"></p>
+<button class="ghost" id="again">Qayta boshlash</button>
+<div class="rev" id="rev"></div>
+</section>
+<section class="card hide" id="admin" style="margin-top:24px">
+<h2 style="margin:0 0 6px;font-size:24px">Natijalar jadvali</h2>
+<p class="small" id="astat">Yuklanmoqda…</p>
+<div class="scroll"><table class="stack"><thead><tr><th>F.I.Sh</th><th>Ball</th><th>Foiz</th><th>Vaqt</th><th>Sana</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p style="margin-top:12px"><button class="ghost" id="cp">Jadvalni nusxalash</button> <span class="small" id="cpm"></span></p>
+</section>
+</div>
+</div>
+</div>
+<script>
+{
+const Q=[["Yelka suyagi shakliga ko‘ra qaysi suyaklar guruhiga kiradi?", ["Yassi suyaklar", "Kalta naysimon suyaklar", "Uzun naysimon suyaklar", "Aralash suyaklar"], 2], ["Yelka suyagining boshchasi lotin tilida qanday nomlanadi?", ["Caput humeri", "Capitulum humeri", "Corpus humeri", "Collum humeri"], 0], ["Yelka suyagining anatomik bo‘yni qanday nomlanadi?", ["Collum chirurgicum", "Collum scapulae", "Collum radii", "Collum anatomicum"], 3], ["Yelka suyagining katta do‘mbog‘i qanday nomlanadi?", ["Tuberculum minus", "Tuberculum majus", "Tuberositas deltoidea", "Tuberculum supraglenoidale"], 1], ["Sulcus intertubercularis qaysi hosilalar orasida joylashgan?", ["Epicondylus medialis va epicondylus lateralis", "Capitulum humeri va trochlea humeri", "Tuberculum majus va tuberculum minus", "Fossa radialis va fossa coronoidea"], 2], ["Yelka suyagining tanasi qanday nomlanadi?", ["Corpus humeri", "Caput humeri", "Collum anatomicum", "Capitulum humeri"], 0], ["Tuberositas deltoidea humerus tanasining qaysi yuzasida joylashgan?", ["Medial yuzasida", "Distal bo‘g‘im yuzasida", "Proksimal bo‘g‘im yuzasida", "Lateral yuzasida"], 3], ["Sulcus nervi radialis humerusning qaysi qismida joylashgan?", ["Proksimal uchining oldingi yuzasida", "Tanasining orqa yuzasida", "Distal uchining oldingi yuzasida", "Caput humeri yuzasida"], 1], ["Yelka suyagining g‘altagi qanday nomlanadi?", ["Capitulum humeri", "Caput humeri", "Trochlea humeri", "Tuberculum majus"], 2], ["Yelka suyagining ichki do‘ng usti o‘simtasi qanday nomlanadi?", ["Epicondylus medialis", "Epicondylus lateralis", "Tuberculum minus", "Crista tuberculi minoris"], 0], ["Humerusning proksimal uchiga tegishli anatomik hosilalarni aniqlang.\n1. Caput humeri\n2. Collum anatomicum\n3. Tuberculum majus\n4. Capitulum humeri\n5. Sulcus intertubercularis", ["1, 2, 3, 4", "2, 3, 4, 5", "1, 3, 4, 5", "1, 2, 3, 5"], 3], ["Humerusning distal uchiga tegishli anatomik hosilalarni aniqlang.\n1. Trochlea humeri\n2. Capitulum humeri\n3. Fossa olecrani\n4. Tuberculum minus\n5. Epicondylus medialis", ["1, 2, 3, 5", "1, 2, 4, 5", "2, 3, 4, 5", "1, 3, 4, 5"], 0], ["Humerusning distal uchi oldingi yuzasidagi chuqurchalar qaysilar?", ["Fossa olecrani va fossa radialis", "Fossa olecrani va fossa coronoidea", "Fossa radialis va fossa coronoidea", "Fossa supraspinata va fossa infraspinata"], 2], ["Sulcus intertubercularisning medial va lateral lablarini qaysi hosilalar tashkil etadi?", ["Medial — crista tuberculi majoris; lateral — crista tuberculi minoris", "Medial — crista tuberculi minoris; lateral — crista tuberculi majoris", "Medial — epicondylus medialis; lateral — epicondylus lateralis", "Medial — collum anatomicum; lateral — collum chirurgicum"], 1], ["Humerusning proksimal uchidagi suyaklanish markazlari odatda qanday ketma-ketlikda paydo bo‘ladi?", ["Tuberculum minus — tuberculum majus — caput humeri", "Tuberculum majus — caput humeri — tuberculum minus", "Tuberculum minus — caput humeri — tuberculum majus", "Caput humeri — tuberculum majus — tuberculum minus"], 3], ["Humerus distal uchidagi bo‘g‘im yuzalarini aniqlang.", ["Capitulum humeri va trochlea humeri", "Epicondylus medialis va epicondylus lateralis", "Fossa radialis va fossa coronoidea", "Tuberculum majus va tuberculum minus"], 0], ["Quyidagi anatomik hosilalardan qaysilari humerusning proksimal uchiga tegishli emas?\n1. Collum anatomicum\n2. Fossa radialis\n3. Sulcus intertubercularis\n4. Trochlea humeri\n5. Epicondylus lateralis", ["1, 2, 3", "1, 3, 4", "2, 4, 5", "2, 3, 5"], 2], ["Humerusning anatomik hosilalari va joylashuvi noto‘g‘ri moslashtirilgan javobni aniqlang.", ["Tuberculum majus — proksimal uch", "Fossa olecrani — distal uchning oldingi yuzasi", "Tuberositas deltoidea — tana", "Capitulum humeri — distal uch"], 1], ["Yelka suyagining distal uchidagi hosilalar joylashuvi to‘g‘ri ko‘rsatilgan javobni aniqlang.", ["Fossa radialis — trochlea humeri ustida", "Fossa coronoidea — capitulum humeri ustida", "Fossa olecrani — capitulum humerining oldingi yuzasida", "Fossa radialis — capitulum humeri ustida; fossa coronoidea — trochlea humeri ustida"], 3], ["Quyidagi fikrlardan qaysilari anatomik jihatdan to‘g‘ri?\n1. Collum anatomicum caput humerini chegaralaydi.\n2. Collum chirurgicum proksimal uchning tanaga o‘tish sohasida joylashadi.\n3. Fossa olecrani distal uchning oldingi yuzasida joylashadi.\n4. Sulcus nervi radialis humerus tanasining orqa yuzasida joylashadi.\n5. Capitulum humeri ulna bilan birikadi.", ["1, 2, 4", "1, 3, 5", "2, 3, 4", "1, 4, 5"], 0], ["Caput humeri va capitulum humeri qanday farqlanadi?", ["Ikkalasi ham proksimal uchda joylashadi", "Caput humeri — distal; capitulum humeri — proksimal uchda", "Caput humeri — proksimal; capitulum humeri — distal uchda", "Ikkalasi ham distal uchda joylashadi"], 2], ["Collum anatomicum va collum chirurgicum joylashuvini taqqoslang.", ["Ikkalasi ham humerus boshchasining bo‘g‘im yuzasida joylashadi", "Collum anatomicum boshchani chegaralaydi, collum chirurgicum do‘mboqlardan pastda joylashadi", "Collum anatomicum distal uchda, collum chirurgicum proksimal uchda joylashadi", "Collum anatomicum tananing o‘rtasida, collum chirurgicum distal uchda joylashadi"], 1], ["Tuberculum majus va tuberculum minus joylashuvi qanday farqlanadi?", ["Tuberculum majus medial, tuberculum minus orqa tomonda", "Ikkalasi ham humerusning distal uchida joylashadi", "Tuberculum majus distal, tuberculum minus proksimal uchda", "Tuberculum majus lateral, tuberculum minus oldingi tomonda joylashadi"], 3], ["Trochlea humeri va capitulum humerining joylashuvi hamda birikishini taqqoslang.", ["Trochlea humeri — medial, ulna bilan; capitulum humeri — lateral, radius bilan birikadi", "Trochlea humeri — lateral, radius bilan; capitulum humeri — medial, ulna bilan birikadi", "Ikkalasi ham radius bilan birikadi", "Ikkalasi ham ulna bilan birikadi"], 0], ["Fossa radialis va fossa coronoidea o‘rtasidagi funksional farqni aniqlang.", ["Fossa radialis olecranonni, fossa coronoidea radius boshchasini qabul qiladi", "Ikkalasi ham olecranonni qabul qiladi", "Fossa radialis radius boshchasini, fossa coronoidea ulna tojsimon o‘simtasini qabul qiladi", "Ikkalasi ham radius boshchasini qabul qiladi"], 2], ["Fossa coronoidea va fossa olecrani joylashuvi hamda vazifasi qanday farqlanadi?", ["Ikkalasi ham oldingi yuzada joylashadi", "Fossa coronoidea oldingi yuzada bo‘lib bukilishda, fossa olecrani orqa yuzada bo‘lib yozilishda ishtirok etadi", "Fossa coronoidea orqa yuzada, fossa olecrani oldingi yuzada joylashadi", "Ikkalasi ham faqat yozilish harakatida ishtirok etadi"], 1], ["Tuberculum majus va tuberculum supraglenoidale qaysi suyaklarga tegishli?", ["Ikkalasi ham humerusga", "Ikkalasi ham scapulaga", "Tuberculum majus — scapulaga; tuberculum supraglenoidale — humerusga", "Tuberculum majus — humerusga; tuberculum supraglenoidale — scapulaga"], 3], ["Humerus va unga birikuvchi suyaklarning bo‘g‘im hosilalarini moslashtiring.\n1. Caput humeri\n2. Capitulum humeri\n3. Trochlea humeri\na. Incisura trochlearis ulnae\nb. Cavitas glenoidalis scapulae\nc. Fovea capituli radii", ["1-b, 2-c, 3-a", "1-a, 2-b, 3-c", "1-c, 2-a, 3-b", "1-b, 2-a, 3-c"], 0], ["Humerus, radius va ulna suyaklaridagi boshchalarning joylashuvi to‘g‘ri taqqoslangan javobni aniqlang.", ["Humerus — distal; radius — distal; ulna — proksimal", "Humerus — proksimal; radius — distal; ulna — proksimal", "Humerus — proksimal; radius — proksimal; ulna — distal", "Uchalasida ham proksimal uchda"], 2], ["Humerus, scapula, radius va ulna suyaklarining o‘ziga xos hosilalarini moslashtiring.\n1. Humerus\n2. Scapula\n3. Radius\n4. Ulna\na. Olecranon\nb. Tuberositas radii\nc. Cavitas glenoidalis\nd. Sulcus intertubercularis", ["1-c, 2-d, 3-a, 4-b", "1-d, 2-c, 3-b, 4-a", "1-a, 2-b, 3-c, 4-d", "1-b, 2-a, 3-d, 4-c"], 1], ["Tuberculum majus humeriga qaysi mushaklar birikadi?\n1. M. supraspinatus\n2. M. infraspinatus\n3. M. teres minor\n4. M. subscapularis", ["1, 2, 4", "2, 3, 4", "1, 3, 4", "1, 2, 3"], 3], ["Tuberculum minus humeri qaysi mushakning birikish joyi hisoblanadi?", ["M. subscapularis", "M. supraspinatus", "M. infraspinatus", "M. teres minor"], 0], ["Crista tuberculi majoris qaysi mushakning birikish joyi hisoblanadi?", ["M. teres major", "M. latissimus dorsi", "M. pectoralis major", "M. subscapularis"], 2], ["Crista tuberculi minoris qaysi mushakning birikish joyi hisoblanadi?", ["M. pectoralis major", "M. teres major", "M. teres minor", "M. deltoideus"], 1], ["Sulcus intertubercularisning tubiga qaysi mushak birikadi?", ["M. pectoralis major", "M. supraspinatus", "M. teres minor", "M. latissimus dorsi"], 3], ["Sulcus intertubercularis orqali qaysi mushakning payi o‘tadi?", ["M. biceps brachii — caput longum", "M. biceps brachii — caput breve", "M. triceps brachii — caput longum", "M. coracobrachialis"], 0], ["Epicondylus medialis va epicondylus lateralis qanday funksional ahamiyatga ega?", ["Medialis — yozuvchi mushaklar; lateralis — bukuvchi mushaklarning umumiy boshlanish joyi", "Ikkalasi ham yelka mushaklarining birikish joyi", "Medialis — bilakning ko‘plab bukuvchi va pronator mushaklari; lateralis — ko‘plab yozuvchi mushaklarning umumiy boshlanish joyi", "Ikkalasi ham tirsak bo‘g‘imining asosiy bo‘g‘im yuzalarini tashkil etadi"], 2], ["Collum chirurgicum sohasida sinish yuz berganda qaysi anatomik tuzilmalarning shikastlanish xavfi yuqori?", ["N. ulnaris va a. ulnaris", "N. axillaris va a. circumflexa humeri posterior", "N. medianus va a. radialis", "N. musculocutaneus va a. brachialis"], 1], ["Humerus tanasining sulcus nervi radialis sohasida sinishi natijasida qaysi tuzilmalar shikastlanishi mumkin?", ["N. axillaris va a. circumflexa humeri anterior", "N. medianus va a. brachialis", "N. ulnaris va a. ulnaris", "N. radialis va a. profunda brachii"], 3], ["Humerusning anatomik hosilalari va ularning vazifalarini to‘g‘ri moslashtiring.\n1. Tuberositas deltoidea\n2. Tuberculum minus\n3. Crista tuberculi majoris\n4. Crista tuberculi minoris\n5. Sulcus intertubercularis tubi\na. M. teres major birikishi\nb. M. latissimus dorsi birikishi\nc. M. deltoideus birikishi\nd. M. subscapularis birikishi\ne. M. pectoralis major birikishi", ["1-c, 2-d, 3-e, 4-a, 5-b", "1-d, 2-c, 3-a, 4-b, 5-e", "1-c, 2-e, 3-d, 4-b, 5-a", "1-b, 2-a, 3-c, 4-d, 5-e"], 0]];
+// Google Apps Script "Web app" havolasi (…/exec). Bo'sh bo'lsa — claude.ai ichidagi saqlash ishlaydi.
+const SHEET_URL="https://script.google.com/macros/s/AKfycbwTLso4vRpuucGE_PEuTyWYFwkXQS9_WOnjlkIce700M7o5P7K2eUfsWRxmdstmBtRn/exec";
+const N=Q.length,TEST="Yelka suyagi (Humerus)";
+const L="ABCD",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let items=[],ans=[],cur=0,t0=0,tick=null,who={},db=null,uid=null,canEdit=false;
+const spine=$("spine");
+$("nq").textContent=N;
+spine.innerHTML=Array.from({length:N},(_,i)=>`<div class="v" style="width:${24+Math.round(20*Math.sin(Math.PI*i/Math.max(1,N-1)))}px"></div>`).join("");
+function paintSpine(){[...spine.children].forEach((v,i)=>{v.className="v"+(ans[i]!=null?" on":"")+(i===cur&&!$("quiz").classList.contains("hide")?" cur":"")})}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function show(){
+ const it=items[cur];
+ $("cnt").textContent=`Savol ${cur+1} / ${N} · javob berildi: ${ans.filter(a=>a!=null).length}`;
+ $("qt").textContent=it.q;
+ $("opts").innerHTML=it.o.map((o,i)=>`<button class="opt${ans[cur]===i?" sel":""}" data-i="${i}"><b>${L[i]})</b><span>${esc(o)}</span></button>`).join("");
+ $("prev").disabled=cur===0;$("next").disabled=cur===N-1;
+ $("dots").innerHTML=items.map((_,i)=>`<button class="${ans[i]!=null?"a":""}${i===cur?" c":""}" data-j="${i}" aria-label="Savol ${i+1}">${i+1}</button>`).join("");
+ paintSpine();
+}
+const clicked={tg:false,ig:false};
+function gate(){$("ok").disabled=!(clicked.tg&&clicked.ig);if($("ok").disabled)$("ok").checked=false;$("go").disabled=!$("ok").checked}
+["tg","ig"].forEach(k=>$(k).addEventListener("click",()=>{clicked[k]=true;$(k).classList.add("done");$(k+"k").textContent="✓";gate()}));
+$("ok").addEventListener("change",gate);
+$("f").addEventListener("submit",e=>{
+ e.preventDefault();
+ if($("go").disabled)return;
+ const n=$("nm").value.trim();
+ if(n.split(/\s+/).length<2){$("ferr").textContent="Familiya va ismni to'liq yozing.";return}
+ who={name:n.slice(0,80)};
+ items=shuf(Q).map(([q,o,c])=>{const idx=shuf([0,1,2,3]);return{q,o:idx.map(i=>o[i]),c:idx.indexOf(c),orig:o[c]}});
+ ans=Array(N).fill(null);cur=0;t0=Date.now();
+ $("start").classList.add("hide");$("quiz").classList.remove("hide");
+ clearInterval(tick);tick=setInterval(()=>$("tm").textContent=fmt(Math.round((Date.now()-t0)/1000)),1000);
+ show();
+});
+$("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;ans[cur]=+b.dataset.i;$("qerr").textContent="";if(cur<N-1){cur++}show()});
+$("dots").addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(b){cur=+b.dataset.j;show()}});
+$("prev").onclick=()=>{if(cur>0){cur--;show()}};
+$("next").onclick=()=>{if(cur<N-1){cur++;show()}};
+$("fin").onclick=()=>{
+ const left=ans.filter(a=>a==null).length;
+ if(left&&$("fin").dataset.warn!=="1"){$("qerr").textContent=`${left} ta savolga javob berilmagan. Baribir yakunlash uchun yana bosing.`;$("fin").dataset.warn="1";return}
+ $("fin").dataset.warn="";finish();
+};
+async function finish(){
+ clearInterval(tick);
+ const sec=Math.round((Date.now()-t0)/1000),score=items.reduce((s,it,i)=>s+(ans[i]===it.c?1:0),0),pct=Math.round(score*100/N);
+ $("quiz").classList.add("hide");$("res").classList.remove("hide");cur=-1;paintSpine();
+ $("score").textContent=`${score}/${N}`;
+ $("rline").textContent=`${who.name} · ${pct}% · vaqt ${fmt(sec)}`;
+ $("rev").innerHTML="<h3>Xatolar tahlili</h3>"+(items.map((it,i)=>ans[i]===it.c?"":`<div><b>${i+1}. ${esc(it.q)}</b><br><span class="badc">Sizning javobingiz: ${ans[i]==null?"—":esc(it.o[ans[i]])}</span><br><span class="good">To'g'ri: ${esc(it.orig)}</span></div>`).join("")||"<p class='good'>Hamma javob to'g'ri!</p>");
+ await saveResult({name:who.name,score,total:N,pct,sec,at:new Date().toISOString()});
+}
+async function saveResult(r){
+ const m=$("save");
+ if(SHEET_URL){
+  m.textContent="Natija yuborilmoqda…";
+  try{await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({test:TEST,name:r.name,score:r.score,total:r.total,pct:r.pct,sec:r.sec})});m.textContent="✓ Natija o'qituvchiga yuborildi."}
+  catch(e){m.textContent="Natija yuborilmadi — internetni tekshiring va skrinshot qilib o'qituvchiga yuboring."}
+  return;
+ }
+ if(!db||!uid){m.textContent="Natija saqlanmadi: sahifani claude.ai'da tizimga kirib oching.";return}
+ m.textContent="Natija saqlanmoqda…";
+ try{
+  const ref=db.doc("results/"+uid),s=await ref.get();
+  const prev=s.exists&&Array.isArray(s.data().attempts)?s.data().attempts:[];
+  await ref.set({name:r.name,last:r,attempts:prev.concat([r]).slice(-20)});
+  m.textContent="✓ Natija o'qituvchiga saqlandi.";
+ }catch(e){m.textContent=e&&e.code==="invalid_argument"?"Natija saqlanmadi: sizda yozish huquqi yo'q (o'qituvchidan Contributor ruxsatini so'rang).":"Natija saqlanmadi, internetni tekshirib qayta urinib ko'ring."}
+}
+$("again").onclick=()=>{$("res").classList.add("hide");$("start").classList.remove("hide");ans=[];paintSpine()};
+let rows=[];
+function renderAdmin(){
+ $("tb").innerHTML=rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${r.score}/${r.total||N}</td><td class="n">${r.pct}%</td><td class="n">${fmt(r.sec)}</td><td class="n">${esc(new Date(r.at).toLocaleString("uz-UZ",{timeZone:"Asia/Tashkent"}))}</td></tr>`).join("");
+ $("astat").textContent=rows.length?`${rows.length} ta urinish · o'rtacha ${Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length)}%`:"Hali natija yo'q.";
+}
+$("cp").onclick=async()=>{const t="F.I.Sh\tBall\tFoiz\tVaqt\tSana\n"+rows.map(r=>[r.name,r.score,r.pct+"%",fmt(r.sec),r.at].join("\t")).join("\n");try{await navigator.clipboard.writeText(t);$("cpm").textContent="Nusxalandi — Excel'ga joylang."}catch(e){$("cpm").textContent="Nusxalab bo'lmadi."}};
+(async()=>{
+ try{
+  if(typeof claude==="undefined")return;db=await claude.use("db");const user=await claude.use("user");
+  if(user){uid=await user.id();try{canEdit=!!(await user.canEdit())}catch(e){}}
+  if(db&&canEdit){
+   $("admin").classList.remove("hide");
+   const timer=setTimeout(()=>$("astat").textContent="Ma'lumotlarga hali ulanib bo'lmadi…",10000);
+   db.collection("results").onSnapshot(s=>{
+    if(!s.metadata.fromCache)clearTimeout(timer);
+    rows=s.docs.flatMap(d=>{const a=d.data().attempts;return Array.isArray(a)?a:[]}).filter(r=>r&&typeof r.score==="number").sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    renderAdmin();
+   },()=>{clearTimeout(timer);$("astat").textContent="Natijalarni o'qib bo'lmadi."});
+  }
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
